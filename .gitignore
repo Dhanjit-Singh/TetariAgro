@@ -21,6 +21,17 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
+# local env files
+.env
+.env.*
+!.env.example
+
+# Firebase configuration
+google-services.json
+
+# Backup configuration
+bkp_app.json
+
 # debug
 npm-debug.*
 yarn-debug.*
