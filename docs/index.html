@@ -5,9 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064E36">
-  <title>TetariSTORE – Farm Fresh</title>
+  <title>TetariSTORE – Download App</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -19,32 +20,42 @@
       background: #f2f7f3;
       color: #173b2c;
     }
+
     .card {
       width: 100%;
-      max-width: 440px;
-      padding: 38px 26px;
+      max-width: 460px;
+      padding: 36px 25px;
       text-align: center;
       background: white;
       border-radius: 22px;
       box-shadow: 0 12px 40px rgba(0,0,0,.08);
     }
+
     .logo {
       font-size: 34px;
       font-weight: 800;
       letter-spacing: -1px;
     }
+
     .logo span { color: #208AEF; }
+
     .tagline {
       margin: 10px 0 28px;
       color: #668071;
       font-size: 12px;
       letter-spacing: 2px;
     }
-    h1 { font-size: 25px; margin-bottom: 12px; }
-    p { color: #65766b; line-height: 1.6; }
+
+    h1 { font-size: 25px; }
+
+    p {
+      color: #65766b;
+      line-height: 1.6;
+    }
+
     .download {
       display: block;
-      margin-top: 28px;
+      margin-top: 25px;
       padding: 17px;
       color: white;
       background: #064E36;
@@ -53,17 +64,52 @@
       font-size: 17px;
       font-weight: bold;
     }
+
     .download:hover { background: #08704b; }
-    .version { margin-top: 18px; font-size: 13px; }
-    footer { margin-top: 32px; font-size: 12px; color: #89978e; }
+
+    .qr-section {
+      margin-top: 32px;
+      padding-top: 25px;
+      border-top: 1px solid #e5eee8;
+    }
+
+    .qr-section h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .qr-image {
+      display: block;
+      width: 210px;
+      height: 210px;
+      max-width: 100%;
+      margin: 18px auto;
+    }
+
+    .version {
+      margin-top: 18px;
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: #89978e;
+    }
   </style>
 </head>
+
 <body>
   <main class="card">
+
     <div class="logo">Tetari<span>STORE</span></div>
-    <div class="tagline">FARM FRESH • QUALITY • TRUST</div>
+
+    <div class="tagline">
+      FARM FRESH • QUALITY • TRUST
+    </div>
 
     <h1>Fresh from farm to your doorstep.</h1>
+
     <p>
       Shop fresh farm products, vegetables, fruits,
       dairy, eggs and more with TetariSTORE.
@@ -74,9 +120,25 @@
       Download Android App
     </a>
 
+    <div class="qr-section">
+      <h2>Scan to Download</h2>
+      <p>Open your mobile camera and scan this QR code.</p>
+
+      <img
+        class="qr-image"
+        src="qr-code.png"
+        alt="TetariSTORE download QR code"
+      >
+
+      <p>Scan • Download • Install</p>
+    </div>
+
     <div class="version">Android App • Version 1.0.0</div>
 
-    <footer>© TetariSTORE. All rights reserved.</footer>
+    <footer>
+      © TetariSTORE. All rights reserved.
+    </footer>
+
   </main>
 </body>
 </html>
