@@ -6,6 +6,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import { initializeI18n } from "@/localization/i18n";
 import { COLORS } from "@/theme/theme";
 import { addNotificationListeners } from "@/utils/notifications";
+import { useKeepAwake } from "expo-keep-awake";
 
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
@@ -89,6 +90,7 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  useKeepAwake();
   const [languageReady, setLanguageReady] = useState(false);
 
   useEffect(() => {
