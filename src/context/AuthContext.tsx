@@ -38,6 +38,7 @@ interface AuthContextType {
   register: (
     name: string,
     email: string,
+    phone: string,
     password: string,
   ) => Promise<LoginResult>;
   updateUser: (updatedUser: Partial<AuthUser>) => void;
@@ -225,50 +226,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   // ---------- Register ----------
-  const register = useCallback(
-    async (
-      name: string,
-      email: string,
-      password: string,
-    ): Promise<LoginResult> => {
-      try {
-        const res = await fetch(apiUrl("/auth/register"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            password,
-          }),
-        });
+  const register = async (
+    name: string,
+    email: string,
+    phone: string,
+    password: string,
+  ): Promise<LoginResult> => {
+    try {
+      const response = await fetch(apiUrl("/auth/register"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password,
+        }),
+      });
 
-        const data = await res.json().catch(() => ({}));
+      const data = await response.json();
 
-        if (!res.ok) {
-          return {
-            success: false,
-            message: data.message || "Unable to create account",
-          };
-        }
-
-        const newToken: string | undefined = data.token;
-        if (newToken) {
-          const normalized = normalizeUser(data);
-          await SecureStore.setItemAsync(TOKEN_KEY, newToken);
-          setToken(newToken);
-          setUser(normalized);
-        }
-
-        return { success: true };
-      } catch (err) {
+      if (!response.ok) {
         return {
           success: false,
-          message: err instanceof Error ? err.message : "Network error",
+          message: data.message || "Registration failed",
         };
       }
-    },
-    [],
-  );
+
+      if (!data.token) {
+        return {
+          success: false,
+          message:
+            "Account created, but authentication token was not received.",
+        };
+      }
+
+      const normalized = normalizeUser(data);
+
+      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
+      setToken(data.token);
+      setUser(normalized);
+
+      return { success: true };
+    } catch (error) {
+      console.error("Registration error:", error);
+
+      return {
+        success: false,
+        message: "Unable to connect. Please try again.",
+      };
+    }
+  };
 
   // ---------- Logout ----------
   // const logout = useCallback(async () => {

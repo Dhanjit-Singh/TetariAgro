@@ -4,15 +4,15 @@ import { COLORS, RADIUS, SPACING } from "@/theme/theme";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -24,6 +24,7 @@ export default function LoginScreen() {
 
   const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -39,10 +40,17 @@ export default function LoginScreen() {
       setError("Please enter your full name");
       return;
     }
+
+    if (isRegister && !/^[6-9]\d{9}$/.test(phone.trim())) {
+      setError("Please enter a valid 10-digit mobile number");
+      return;
+    }
+
     if (!email.includes("@") || email.length < 5) {
       setError("Please enter a valid email address");
       return;
     }
+
     if (password.length < 6) {
       setError("Password must be at least 6 characters");
       return;
@@ -52,7 +60,7 @@ export default function LoginScreen() {
       setSubmitting(true);
 
       const result = isRegister
-        ? await register(name, email, password)
+        ? await register(name, email, phone, password)
         : await login(email, password);
 
       if (!result.success) {
@@ -116,6 +124,25 @@ export default function LoginScreen() {
                   onChangeText={setName}
                   autoCapitalize="words"
                   autoComplete="name"
+                  returnKeyType="next"
+                />
+              </View>
+            )}
+
+            {isRegister && (
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Mobile Number</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="10-digit mobile number"
+                  placeholderTextColor={COLORS.muted}
+                  value={phone}
+                  onChangeText={(value) =>
+                    setPhone(value.replace(/\D/g, "").slice(0, 10))
+                  }
+                  keyboardType="phone-pad"
+                  autoComplete="tel"
+                  maxLength={10}
                   returnKeyType="next"
                 />
               </View>
