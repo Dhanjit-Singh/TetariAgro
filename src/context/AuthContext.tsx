@@ -105,31 +105,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const storedToken = await SecureStore.getItemAsync(TOKEN_KEY);
         if (!storedToken) return;
 
-        try {
-          const res = await fetch(apiUrl("/auth/me"), {
-            headers: { Authorization: `Bearer ${storedToken}` },
-          });
+        const res = await fetch(apiUrl("/auth/me"), {
+          headers: { Authorization: `Bearer ${storedToken}` },
+        });
 
-          if (res.ok) {
-            const data = await res.json();
-            const normalized = normalizeUser(data);
+        if (res.ok) {
+          const data = await res.json();
+          const normalized = normalizeUser(data);
 
-            if (normalized) {
-              setUser(normalized);
-              setToken(storedToken);
-            } else {
-              await SecureStore.deleteItemAsync(TOKEN_KEY);
-            }
-          } else if (res.status === 401) {
-            await SecureStore.deleteItemAsync(TOKEN_KEY);
-          } else {
+          if (normalized?.role === "customer") {
+            setUser(normalized);
             setToken(storedToken);
+          } else {
+            await SecureStore.deleteItemAsync(TOKEN_KEY);
+            await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
+            setUser(null);
+            setToken(null);
           }
-        } catch {
-          setToken(storedToken);
+        } else if (res.status === 401) {
+          await SecureStore.deleteItemAsync(TOKEN_KEY);
+          await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
+          setUser(null);
+          setToken(null);
         }
+        // For other server errors, do not restore the token.
       } catch (err) {
         console.warn("Auth boot error:", err);
+        // Do not restore an unverified token.
       } finally {
         setReady(true);
       }
@@ -210,6 +212,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const normalized = normalizeUser(data);
 
+        if (normalized?.role !== "customer") {
+          return {
+            success: false,
+            message: "Admin accounts cannot log in to the customer app.",
+          };
+        }
+
         await SecureStore.setItemAsync(TOKEN_KEY, newToken);
         setToken(newToken);
         setUser(normalized);
@@ -265,6 +274,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const normalized = normalizeUser(data);
 
+      if (normalized?.role !== "customer") {
+        return {
+          success: false,
+          message: "Only customer accounts are allowed in this app.",
+        };
+      }
+
       await SecureStore.setItemAsync(TOKEN_KEY, data.token);
       setToken(data.token);
       setUser(normalized);
@@ -279,25 +295,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
     }
   };
-
-  // ---------- Logout ----------
-  // const logout = useCallback(async () => {
-  //   try {
-  //     if (token) {
-  //       await fetch(apiUrl("/auth/logout"), {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //         },
-  //       }).catch(() => {});
-  //     }
-  //   } finally {
-  //     await SecureStore.deleteItemAsync(TOKEN_KEY);
-  //     setToken(null);
-  //     setUser(null);
-  //   }
-  // }, [token]);
 
   // ---------- Logout ----------
   const logout = useCallback(async () => {
@@ -356,10 +353,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!token) return null;
 
     const fresh = await fetchCurrentUser(token);
-    if (fresh) {
+
+    if (fresh?.role === "customer") {
       setUser(fresh);
       return fresh;
     }
+
+    await logout();
     return null;
   }, [token, fetchCurrentUser]);
 
